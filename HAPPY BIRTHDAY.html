@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Happy Birthday</title>
+  <meta name="theme-color" content="#0d6efd" />
+  <style>
+    :root {
+      --bg: #0b1220;
+      --blue: #1f6feb;
+      --blue-dark: #0b5bd3;
+      --text: #e6edf3;
+      --sparkle1: #8ec5ff;
+      --sparkle2: #ffd1f3;
+      --sparkle3: #a7ffbf;
+    }
+    html, body {
+      height: 100%;
+      margin: 0;
+      background: radial-gradient(1200px circle at 50% 0%, #0d1730 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: system-ui, sans-serif;
+    }
+    .stage { min-height: 100%; display: grid; place-items: center; padding: 24px; }
+    .card {
+      width: min(720px, 92vw);
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 24px;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 30px 70px rgba(0,0,0,0.35);
+      position: relative;
+      overflow: hidden;
+    }
+    .header { padding: 28px 28px 0; }
+    .header h1 { font-size: clamp(24px, 4vw, 32px); margin: 0; }
+    .sub { padding: 0 28px 8px; color: #b9c2cf; font-size: 14px; }
+    .canvas { position: relative; display: grid; place-items: center; padding: 40px 28px 52px; }
+
+    /* Apple container enlarged */
+    .apple-wrap {
+      position: relative;
+      width: clamp(320px, 60vw, 480px);
+      height: clamp(320px, 60vw, 480px);
+      cursor: pointer;
+    }
+    svg.apple { width: 100%; height: 100%; filter: drop-shadow(0 16px 24px rgba(31,111,235,0.35)); }
+    .fruit { fill: url(#blueGrad); stroke: #0a2b6b; stroke-width: 2; }
+    .leaf { fill: url(#leafGrad); transform-origin: 70% 15%; animation: leaf-sway 4s ease-in-out infinite; }
+    @keyframes leaf-sway { 0%,100% { transform: rotate(0deg);} 50% { transform: rotate(4deg);} }
+    .shine { fill: rgba(255,255,255,0.25); }
+
+    /* Split animation */
+    .apple-wrap.split .left { transform: translateX(-22%) rotate(-6deg); }
+    .apple-wrap.split .right { transform: translateX(22%) rotate(6deg); }
+    .left, .right { transition: transform 700ms cubic-bezier(.2,.9,.15,1.1); }
+
+    /* Growth animation */
+    @keyframes apple-grow {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.15); box-shadow: 0 0 30px rgba(31,111,235,0.6); }
+      70% { transform: scale(1.25); box-shadow: 0 0 50px rgba(31,111,235,0.8); }
+      100% { transform: scale(1.2); box-shadow: 0 0 40px rgba(31,111,235,0.7); }
+    }
+    .apple-wrap.growing { animation: apple-grow 600ms ease-out forwards; }
+
+    /* Message reveal */
+    .message {
+      position: absolute; inset: 50% auto auto 50%;
+      transform: translate(-50%, -50%) scale(0.92);
+      width: min(720px, 92vw);
+      text-align: center;
+      opacity: 0;
+      transition: opacity 500ms ease, transform 500ms ease;
+    }
+    .apple-wrap.split ~ .message { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    .msg-card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 18px;
+      padding: 22px 20px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.35);
+    }
+    .msg-body { font-size: clamp(16px, 3.3vw, 18px); line-height: 1.5; color: #eaf2ff; white-space: pre-line; }
+
+    /* Sparkles */
+    .sparkles { position: absolute; inset: 0; pointer-events: none; }
+    .sparkle {
+      position: absolute; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--sparkle1);
+      animation: pop 1.2s ease-out forwards;
+      box-shadow: 0 0 10px currentColor, 0 0 20px currentColor;
+    }
+    .sparkle.s2 { background: var(--sparkle2); }
+    .sparkle.s3 { background: var(--sparkle3); }
+    @keyframes pop {
+      0% { transform: translate(var(--x), var(--y)) scale(0.4); opacity: 0; }
+      10% { opacity: 1; }
+      60% { transform: translate(calc(var(--x) + var(--dx)), calc(var(--y) + var(--dy))) scale(1); }
+      100% { transform: translate(calc(var(--x) + var(--dx)), calc(var(--y) + var(--dy))) scale(0); opacity: 0; }
+    }
+
+    /* Overlay */
+    .overlay { position: fixed; inset: 0; background: radial-gradient(800px circle at 50% 15%, #102142 0%, #0b1220 55%); display: grid; place-items: center; z-index: 40; transition: opacity 600ms ease; }
+    .overlay.hidden { opacity: 0; pointer-events: none; }
+    .overlay .box { text-align: center; color: #e8f0ff; padding: 28px 24px; border-radius: 16px; background: rgba(255,255,255,0.04); }
+    .cta { padding: 12px 16px; border-radius: 12px; background: linear-gradient(90deg, var(--blue), var(--blue-dark)); color: white; border: none; font-weight: 600; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <!-- Opening overlay -->
+  <div class="overlay" id="overlay">
+    <div class="box">
+      <h2>Hope you like it ✨</h2>
+      <p>Tap to begin.</p>
+      <button class="cta" id="begin">Open the surprise</button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="card">
+      <div class="header"><h1>Happy Birthday 🎉</h1></div>
+      <div class="sub">Tap the blue apple to reveal your message.</div>
+
+      <div class="canvas">
+        <!-- Apple -->
+        <div class="apple-wrap" id="apple">
+          <svg class="apple" viewBox="0 0 300 300">
+            <defs>
+              <linearGradient id="blueGrad" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0%" stop-color="#5aa3ff"/>
+                <stop offset="50%" stop-color="#2f79ef"/>
+                <stop offset="100%" stop-color="#1450c8"/>
+              </linearGradient>
+              <linearGradient id="leafGrad" x1="0" x2="1">
+                <stop offset="0%" stop-color="#77d67c"/>
+                <stop offset="100%" stop-color="#2ea84b"/>
+              </linearGradient>
+            </defs>
+            <rect x="148" y="60" width="6" height="22" fill="#2f3b62" rx="4"></rect>
+            <path class="leaf" d="M170 55 C190 45,205 60,195 78 C185 94,165 86,160 70 Z"></path>
+            <g class="left">
+              <path class="fruit" d="M150 85 C110 60,50 90,50 150 C50 
